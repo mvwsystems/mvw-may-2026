@@ -251,10 +251,7 @@ nav {
   max-width: 1280px;
   margin: 0 auto;
   width: 100%;
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 56px;
-  align-items: center;
+  max-width: 760px;
   position: relative;
   z-index: 1;
 }
@@ -335,6 +332,31 @@ nav {
   opacity: 0.4;
 }
 
+/* hero byline block */
+.hero-byline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.hero-byline-photo {
+  width: 32px;
+  height: 32px;
+  background: var(--op-graphite);
+  border: 1px solid rgba(216,211,200,0.22);
+  flex-shrink: 0;
+  overflow: hidden;
+  filter: grayscale(1);
+}
+.hero-byline-text {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--op-bone);
+  opacity: 0.65;
+}
+
 /* hero bottom meta strip */
 .hero-strip {
   border-top: 1px solid rgba(216,211,200,0.1);
@@ -344,6 +366,13 @@ nav {
   width: 100%;
   position: relative;
   z-index: 1;
+}
+
+/* dispatch preview strip — sits below the fold */
+.dispatch-strip {
+  padding: 0 var(--gutter) 80px;
+  max-width: 1280px;
+  margin: 0 auto;
 }
 
 /* ============================================================
@@ -1030,8 +1059,7 @@ footer {
    ============================================================ */
 @media (max-width: 1024px) {
   :root { --gutter: 40px; }
-  .hero-body { grid-template-columns: 1fr; gap: 40px; }
-  .spec-card { display: none; }
+  .hero-body { max-width: 100%; }
   .notebook-grid { grid-template-columns: 1fr; gap: 40px; }
   .diagnosis-grid { grid-template-columns: 1fr 1fr; }
   .diagnosis-cell:nth-child(4n) { border-right: 1px solid rgba(216,211,200,0.08); }
@@ -1083,37 +1111,25 @@ footer {
 <!-- HERO -->
 <div class="hero">
   <div class="hero-body">
-
-    <!-- left: copy -->
-    <div>
-      <div class="hero-tag-row fu">
-        <span class="tag">BY MATT VINCENT WALKER</span>
-      </div>
-      <h1 class="hero-headline fu d1">
-        For experts whose<br/>
-        business is quietly<br/>
-        <span style="color:var(--signal)">running them.</span>
-      </h1>
-      <p class="hero-sub fu d2">
-        Superhuman/OS is a field dispatch for operators, founders, and leaders building something that doesn't quietly consume them. Inner order. Outer leverage. Every Thursday.
-      </p>
-      <div class="hero-cta-row fu d3">
-        <a href="/newsletter" class="btn-primary">&gt;&nbsp; SUBSCRIBE --FREE</a>
-        <a href="/book" class="btn-ghost">OR BOOK A CALL →</a>
-      </div>
+    <!-- byline -->
+    <div class="hero-byline fu">
+      <div class="hero-byline-photo"></div>
+      <span class="hero-byline-text">// OPERATOR · MVW</span>
     </div>
 
-    <!-- right: spec card -->
-    <div class="spec-card fu d2">
-      <div class="spec-comment">// the dispatch</div>
-      <div class="spec-cmd">~/superhuman-os $ cat dispatch --preview</div>
-      <div class="spec-line"><span class="spec-ok">[OK]</span><span class="c">inner_order: installed</span></div>
-      <div class="spec-line"><span class="spec-ok">[OK]</span><span class="c">outer_systems: compounding</span></div>
-      <div class="spec-line"><span class="spec-ok">[OK]</span><span class="c">nervous_system: calm</span></div>
-      <div class="spec-line" style="opacity:0.5"><span style="color:var(--op-bone)">[..]</span><span class="c">next_letter: thursday</span></div>
-      <div class="spec-footer">FREE · EVERY THURSDAY · SUPERHUMANSYSTEMS.IO</div>
+    <h1 class="hero-headline fu d1">
+      I install operating<br/>
+      systems for founders<br/>
+      running on <span style="color:var(--signal)">survival code.</span>
+    </h1>
+    <p class="hero-sub fu d2">
+      Superhuman/OS is the methodology — inner state rebuilt first, outer systems designed to compound.
+    </p>
+    <div class="hero-cta-row fu d3">
+      <a href="/book" class="btn-primary">&gt;&nbsp; BOOK A SESSION</a>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--op-bone);opacity:0.35">or</span>
+      <a href="/newsletter" class="btn-ghost">read the dispatch ↗</a>
     </div>
-
   </div>
 
   <!-- bottom meta strip -->
@@ -1126,6 +1142,19 @@ footer {
       </span>
       <span>EST. 2024 · MATTVINCENTWALKER.COM</span>
     </div>
+  </div>
+</div>
+
+<!-- DISPATCH PREVIEW — below the fold -->
+<div class="dispatch-strip">
+  <div class="spec-card fu" style="max-width:520px">
+    <div class="spec-comment">// the dispatch</div>
+    <div class="spec-cmd">~/superhuman-os $ cat dispatch --preview</div>
+    <div class="spec-line"><span class="spec-ok">[OK]</span><span class="c">inner_order: installed</span></div>
+    <div class="spec-line"><span class="spec-ok">[OK]</span><span class="c">outer_systems: compounding</span></div>
+    <div class="spec-line"><span class="spec-ok">[OK]</span><span class="c">nervous_system: calm</span></div>
+    <div class="spec-line" style="opacity:0.5"><span style="color:var(--op-bone)">[..]</span><span class="c">next_letter: thursday</span></div>
+    <div class="spec-footer">FREE · EVERY THURSDAY · SUPERHUMANSYSTEMS.IO</div>
   </div>
 </div>
 
