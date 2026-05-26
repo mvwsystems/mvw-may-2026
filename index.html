@@ -1,0 +1,1426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Matt Vincent Walker — Inner order. Outer leverage.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root {
+  --op-void:     #0A0908;
+  --op-ink:      #14130E;
+  --op-graphite: #23211C;
+  --op-bone:     #D8D3C8;
+  --op-paper:    #F1EDE5;
+  --cr-cream:    #EDE6D2;
+  --cr-page:     #F5EFDC;
+  --cr-binding:  #1A1612;
+  --cr-warm:     #5B4A36;
+  --cr-rule:     #C9BFA3;
+  --signal:      #C84B1D;
+  --gutter:      64px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--op-void);
+  color: var(--op-paper);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+
+/* ============================================================
+   TEXTURES
+   Cream surface: dot grid, 16px spacing, 0.45–0.55 opacity
+   ============================================================ */
+
+/* Cream primary: dots 16px / 0.55 */
+.cr-grid {
+  position: relative;
+}
+.cr-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='1.2' fill='%23C9BFA3' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 16px 16px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Cream lighter: dots 14px / 0.4 (field notes / inner sheets) */
+.cr-grid-light::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='7' cy='7' r='1.1' fill='%23C9BFA3' opacity='0.4'/%3E%3C/svg%3E");
+  background-size: 14px 14px;
+}
+
+/* ============================================================
+   MICRO-SYSTEM TOKENS (faithful to source)
+   ============================================================ */
+
+/* Tag — // prefix, no border */
+.tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--signal);
+  display: inline-block;
+}
+.tag::before { content: '// '; }
+
+/* Status pill — square 6×6 signal dot */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--op-paper);
+}
+.pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--signal);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Meta strip */
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--op-bone);
+  opacity: 0.55;
+}
+
+/* ============================================================
+   TERMINAL WINDOW — used in the newsletter section
+   ============================================================ */
+.terminal-window {
+  border: 1px solid rgba(216,211,200,0.16);
+  background: var(--op-ink);
+  position: relative;
+}
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 32px;
+  padding: 0 14px;
+  border-bottom: 1px solid rgba(216,211,200,0.1);
+  flex-shrink: 0;
+}
+.terminal-dots { display: flex; gap: 6px; }
+.terminal-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(216,211,200,0.28);
+}
+.terminal-path {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--op-bone);
+  opacity: 0.5;
+}
+.terminal-status {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--op-bone);
+  opacity: 0.55;
+}
+.terminal-status-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--signal);
+  flex-shrink: 0;
+}
+.terminal-body {
+  padding: 28px 32px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+section { padding: 96px 0; }
+
+/* ============================================================
+   NAV
+   ============================================================ */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,9,8,0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(216,211,200,0.1);
+}
+.nav-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--gutter);
+  height: 60px;
+}
+.nav-lockup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.nav-wordmark {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--op-paper);
+}
+.nav-wordmark .slash { color: var(--signal); }
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  list-style: none;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--op-bone);
+}
+.nav-links a { transition: color 0.15s; opacity: 0.85; }
+.nav-links a:hover { color: var(--op-paper); opacity: 1; }
+.nav-cta {
+  border: 1px solid var(--op-paper);
+  padding: 7px 14px;
+  color: var(--op-paper) !important;
+  opacity: 1 !important;
+  transition: background 0.15s, color 0.15s !important;
+}
+.nav-cta:hover { background: var(--op-paper); color: var(--op-void) !important; }
+
+/* ============================================================
+   HERO — clean split layout, no terminal
+   ============================================================ */
+.hero {
+  padding: 0;
+  min-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.hero-body {
+  flex: 1;
+  padding: 64px var(--gutter) 80px;
+  max-width: 1280px;
+  margin: 0 auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 56px;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+.hero-tag-row { margin-bottom: 24px; }
+.hero-headline {
+  font-size: clamp(48px, 5.5vw, 76px);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  margin-bottom: 28px;
+}
+.hero-sub {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--op-bone);
+  opacity: 0.85;
+  max-width: 520px;
+  margin-bottom: 40px;
+}
+.hero-cta-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  background: var(--signal);
+  color: var(--op-paper);
+  padding: 14px 22px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  border: 1px solid var(--signal);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-primary:hover { background: #a83b10; border-color: #a83b10; }
+.btn-ghost {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--op-bone);
+  opacity: 0.55;
+  border-bottom: 1px solid rgba(216,211,200,0.22);
+  padding-bottom: 1px;
+  transition: opacity 0.15s;
+}
+.btn-ghost:hover { opacity: 0.85; }
+
+/* right col — spec card */
+.spec-card {
+  background: var(--op-ink);
+  padding: 28px;
+  border: 1px solid rgba(216,211,200,0.14);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  line-height: 1.75;
+  position: relative;
+}
+.spec-comment { color: var(--signal); margin-bottom: 12px; font-size: 11px; }
+.spec-cmd { color: var(--op-bone); opacity: 0.55; margin-bottom: 18px; font-size: 10px; letter-spacing: 0.1em; }
+.spec-ok { color: var(--signal); }
+.spec-line { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+.spec-line .c { color: var(--op-bone); opacity: 0.65; }
+.spec-footer {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(216,211,200,0.1);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--op-bone);
+  opacity: 0.4;
+}
+
+/* hero bottom meta strip */
+.hero-strip {
+  border-top: 1px solid rgba(216,211,200,0.1);
+  padding: 14px var(--gutter);
+  max-width: 1280px;
+  margin: 0 auto;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================
+   DIAGNOSIS GRID — technical readout
+   ============================================================ */
+
+/* outer frame — single border, operator ink bg */
+.diagnosis-panel {
+  background: transparent;
+  overflow: visible;
+}
+
+/* panel header bar — keeps the technical frame */
+.diagnosis-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  border-bottom: 1px solid rgba(216,211,200,0.08);
+  background: var(--op-void);
+}
+.diagnosis-panel-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--op-bone);
+  opacity: 0.5;
+}
+.diagnosis-panel-header-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--signal);
+  flex-shrink: 0;
+}
+.diagnosis-panel-header-right {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--op-bone);
+  opacity: 0.35;
+}
+
+/* 4-column grid — separated cards, void gap between */
+.diagnosis-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.diagnosis-cell {
+  background: var(--op-ink);
+  border: 1px solid rgba(216,211,200,0.08);
+  padding: 44px 36px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 340px;
+}
+
+/* top: mono label + status */
+.diag-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 32px;
+}
+.diag-id-n {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+.diag-id-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+.diag-id-status-dot {
+  width: 4px;
+  height: 4px;
+  background: var(--signal);
+}
+
+/* middle: dominant text block */
+.diag-middle { flex: 1; }
+.diagnosis-title {
+  font-size: clamp(17px, 1.6vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--op-paper);
+  margin-bottom: 16px;
+}
+
+/* bottom: body + bar */
+.diag-bottom {}
+.diagnosis-body {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--op-bone);
+  opacity: 0.6;
+  margin-bottom: 20px;
+}
+.diag-bar-wrap {
+  height: 1.5px;
+  background: rgba(216,211,200,0.1);
+  position: relative;
+}
+.diag-bar-fill {
+  height: 100%;
+  background: var(--signal);
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* ============================================================
+   LAW — signal-highlighted last words
+   ============================================================ */
+.law-section {
+  background: var(--op-void);
+  border-top: 1px solid rgba(216,211,200,0.08);
+  border-bottom: 1px solid rgba(216,211,200,0.08);
+}
+.law-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 96px var(--gutter);
+}
+.law-prefix {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--signal);
+  margin-bottom: 24px;
+}
+.law-prefix::before { content: '// '; }
+.law-quote {
+  font-size: clamp(26px, 3.5vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  margin-bottom: 24px;
+}
+.law-quote .highlight {
+  display: inline;
+  background: var(--signal);
+  color: var(--op-paper);
+  padding: 0 8px;
+}
+.law-attr {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--op-bone);
+  opacity: 0.4;
+}
+
+/* ============================================================
+   NOTEBOOK SECTION — cream surface with dot grid
+   Newsletter as the primary conversion, with terminal window
+   showing the dispatch spec
+   ============================================================ */
+.notebook-section {
+  background: var(--cr-cream);
+  color: var(--cr-binding);
+  padding: 96px 0;
+  position: relative;
+  overflow: hidden;
+}
+.notebook-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--cr-warm);
+  opacity: 0.7;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 48px;
+  position: relative;
+  z-index: 1;
+}
+.notebook-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: start;
+  position: relative;
+  z-index: 1;
+}
+.notebook-headline {
+  font-size: clamp(56px, 7vw, 92px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+  color: var(--cr-binding);
+  margin-bottom: 16px;
+}
+.notebook-sub {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--cr-warm);
+  font-style: italic;
+  margin-bottom: 28px;
+}
+.dispatch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dispatch-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--cr-warm);
+  line-height: 1.6;
+}
+.dispatch-sq {
+  width: 5px;
+  height: 5px;
+  background: var(--signal);
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+/* right col: subscribe form + terminal window */
+.subscribe-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--signal);
+  margin-bottom: 16px;
+  display: block;
+}
+.subscribe-label::before { content: '// '; }
+.subscribe-input {
+  width: 100%;
+  background: rgba(26,22,18,0.06);
+  border: 1px solid rgba(91,74,54,0.22);
+  color: var(--cr-binding);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  padding: 13px 16px;
+  outline: none;
+  transition: border-color 0.15s;
+  margin-bottom: 10px;
+  display: block;
+}
+.subscribe-input::placeholder { color: var(--cr-warm); opacity: 0.4; }
+.subscribe-input:focus { border-color: rgba(91,74,54,0.48); }
+.subscribe-btn {
+  width: 100%;
+  background: var(--cr-binding);
+  color: var(--cr-cream);
+  border: 1px solid var(--cr-binding);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 13px 20px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  margin-bottom: 10px;
+}
+.subscribe-btn:hover { background: var(--signal); border-color: var(--signal); }
+.subscribe-fine {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cr-warm);
+  opacity: 0.4;
+  margin-bottom: 28px;
+}
+
+/* terminal window inside cream section */
+.notebook-terminal {
+  border: 1px solid rgba(26,22,18,0.12);
+}
+.notebook-terminal .terminal-bar {
+  background: var(--cr-binding);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.notebook-terminal .terminal-dot { background: rgba(216,211,200,0.2); }
+.notebook-terminal .terminal-path { color: var(--op-bone); opacity: 0.5; }
+.notebook-terminal .terminal-status { color: var(--op-bone); }
+.notebook-terminal .terminal-body {
+  background: var(--cr-binding);
+  color: var(--op-paper);
+  padding: 22px 24px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+/* ============================================================
+   FIELD NOTES — three cards on cream page surface
+   ============================================================ */
+.notes-section {
+  background: var(--cr-page);
+  color: var(--cr-binding);
+  padding: 72px 0;
+  position: relative;
+  overflow: hidden;
+}
+.notes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 36px;
+  position: relative;
+  z-index: 1;
+}
+.notes-title {
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.notes-link {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--signal);
+  border-bottom: 1px solid var(--signal);
+  padding-bottom: 1px;
+}
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  position: relative;
+  z-index: 1;
+}
+.note-card {
+  background: var(--cr-cream);
+  border: 1px solid var(--cr-rule);
+  padding: 28px 24px 22px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.15s, transform 0.15s;
+  display: block;
+}
+.note-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='1.1' fill='%23C9BFA3' opacity='0.45'/%3E%3C/svg%3E");
+  background-size: 16px 16px;
+  pointer-events: none;
+}
+.note-card:hover { border-color: var(--cr-warm); transform: translateY(-2px); }
+.note-card-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--cr-warm);
+  opacity: 0.6;
+  margin-bottom: 14px;
+  position: relative;
+}
+.note-card-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--cr-binding);
+  margin-bottom: 10px;
+  position: relative;
+}
+.note-card-body {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--cr-warm);
+  position: relative;
+  margin-bottom: 18px;
+}
+.note-card-cta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--signal);
+  border-bottom: 1px solid var(--signal);
+  padding-bottom: 1px;
+  position: relative;
+  display: inline-block;
+}
+
+/* ============================================================
+   WORK SECTION — 4 phases, minimal
+   ============================================================ */
+.phases-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: rgba(216,211,200,0.1);
+  border: 1px solid rgba(216,211,200,0.1);
+  margin-bottom: 40px;
+}
+.phase-card {
+  background: var(--op-ink);
+  padding: 28px 22px;
+  border-left: 2px solid transparent;
+  transition: border-color 0.15s;
+}
+.phase-card:hover { border-color: var(--signal); }
+.phase-n {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--signal);
+  margin-bottom: 14px;
+}
+.phase-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  line-height: 1.25;
+}
+.phase-body {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--op-bone);
+  opacity: 0.6;
+}
+.work-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 32px;
+  border-top: 1px solid rgba(216,211,200,0.1);
+}
+.work-caveat {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--op-bone);
+  opacity: 0.4;
+}
+
+/* ============================================================
+   TESTIMONIAL
+   ============================================================ */
+.testimonial-section { background: var(--op-void); }
+.testimonial-inner {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 96px var(--gutter);
+}
+.testimonial-quote {
+  font-size: clamp(18px, 2.5vw, 24px);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  margin-bottom: 28px;
+  color: var(--op-paper);
+}
+.testimonial-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.testimonial-avatar {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(216,211,200,0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--op-bone);
+  flex-shrink: 0;
+  background: var(--op-void);
+}
+.testimonial-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.testimonial-role {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--op-bone);
+  opacity: 0.45;
+}
+
+/* ============================================================
+   SERVICES — definition table + signal card
+   ============================================================ */
+.services-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: start;
+}
+
+/* left: headline + definition table */
+.services-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--signal);
+  margin-bottom: 20px;
+}
+.services-tag::before { content: '// '; }
+.services-headline {
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.0;
+  color: var(--op-paper);
+  margin-bottom: 20px;
+}
+.services-sub {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--op-bone);
+  opacity: 0.7;
+  max-width: 540px;
+  margin-bottom: 36px;
+}
+.services-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.services-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 24px;
+  padding: 18px 0;
+  border-top: 1px solid rgba(216,211,200,0.1);
+  align-items: start;
+}
+.services-row:last-child { border-bottom: 1px solid rgba(216,211,200,0.1); }
+.services-row-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--signal);
+  padding-top: 2px;
+}
+.services-row-value {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--op-bone);
+  opacity: 0.85;
+}
+.services-row-link {
+  display: inline-block;
+  margin-top: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--op-bone);
+  opacity: 0.4;
+  border-bottom: 1px solid rgba(216,211,200,0.2);
+  padding-bottom: 1px;
+  transition: opacity 0.15s;
+}
+.services-row-link:hover { opacity: 0.8; }
+
+/* right: full signal card */
+.services-signal-card {
+  background: var(--signal);
+  padding: 40px 36px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 420px;
+}
+.services-card-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--op-void);
+  opacity: 0.6;
+  margin-bottom: 32px;
+}
+.services-card-tag::before { content: '// '; }
+.services-card-quote {
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--op-void);
+  flex: 1;
+  margin-bottom: 40px;
+}
+.services-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--op-void);
+  opacity: 0.55;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  background: var(--op-void);
+  border-top: 1px solid rgba(216,211,200,0.1);
+  padding: 40px var(--gutter) 32px;
+}
+.footer-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.footer-copy {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--op-bone);
+  opacity: 0.35;
+}
+.footer-links {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--op-bone);
+  opacity: 0.4;
+}
+.footer-links a:hover { opacity: 1; color: var(--op-paper); }
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fu  { animation: fadeUp 0.6s ease both; }
+.d1  { animation-delay: 0.1s; }
+.d2  { animation-delay: 0.22s; }
+.d3  { animation-delay: 0.34s; }
+.d4  { animation-delay: 0.46s; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1024px) {
+  :root { --gutter: 40px; }
+  .hero-body { grid-template-columns: 1fr; gap: 40px; }
+  .spec-card { display: none; }
+  .notebook-grid { grid-template-columns: 1fr; gap: 40px; }
+  .diagnosis-grid { grid-template-columns: 1fr 1fr; }
+  .diagnosis-cell:nth-child(4n) { border-right: 1px solid rgba(216,211,200,0.08); }
+  .diagnosis-cell:nth-child(2n) { border-right: none; }
+  .phases-grid { grid-template-columns: 1fr 1fr; }
+  .services-layout { grid-template-columns: 1fr; gap: 36px; }
+  .services-signal-card { min-height: 320px; }
+  .notes-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  :root { --gutter: 24px; }
+  .nav-links { display: none; }
+  .diagnosis-grid { grid-template-columns: 1fr; }
+  .diagnosis-cell { border-right: none !important; }
+  .phases-grid { grid-template-columns: 1fr; }
+
+  .notes-grid { grid-template-columns: 1fr; }
+  .hero-headline { font-size: 42px; }
+  .notes-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="/" class="nav-lockup">
+      <svg viewBox="0 0 240 240" width="34" height="34" style="display:block;flex-shrink:0">
+        <rect x="46" y="56"  width="148" height="22" fill="#F1EDE5"/>
+        <rect x="46" y="109" width="148" height="22" fill="#F1EDE5"/>
+        <rect x="46" y="162" width="148" height="22" fill="#F1EDE5"/>
+        <rect x="46" y="78"  width="22"  height="31" fill="#F1EDE5"/>
+        <rect x="172" y="131" width="22" height="31" fill="#F1EDE5"/>
+        <rect x="194" y="34"  width="14" height="14" fill="#C84B1D"/>
+      </svg>
+      <span class="nav-wordmark">SUPERHUMAN<span class="slash">/</span>OS</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/notebook">NOTEBOOK</a></li>
+      <li><a href="/work">WORK</a></li>
+      <li><a href="/about">ABOUT</a></li>
+      <li><a href="/book">BOOK</a></li>
+      <li><a href="/newsletter" class="nav-cta">SUBSCRIBE</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-body">
+
+    <!-- left: copy -->
+    <div>
+      <div class="hero-tag-row fu">
+        <span class="tag">BY MATT VINCENT WALKER</span>
+      </div>
+      <h1 class="hero-headline fu d1">
+        For experts whose<br/>
+        business is quietly<br/>
+        <span style="color:var(--signal)">running them.</span>
+      </h1>
+      <p class="hero-sub fu d2">
+        Superhuman/OS is a field dispatch for operators, founders, and leaders building something that doesn't quietly consume them. Inner order. Outer leverage. Every Thursday.
+      </p>
+      <div class="hero-cta-row fu d3">
+        <a href="/newsletter" class="btn-primary">&gt;&nbsp; SUBSCRIBE --FREE</a>
+        <a href="/book" class="btn-ghost">OR BOOK A CALL →</a>
+      </div>
+    </div>
+
+    <!-- right: spec card -->
+    <div class="spec-card fu d2">
+      <div class="spec-comment">// the dispatch</div>
+      <div class="spec-cmd">~/superhuman-os $ cat dispatch --preview</div>
+      <div class="spec-line"><span class="spec-ok">[OK]</span><span class="c">inner_order: installed</span></div>
+      <div class="spec-line"><span class="spec-ok">[OK]</span><span class="c">outer_systems: compounding</span></div>
+      <div class="spec-line"><span class="spec-ok">[OK]</span><span class="c">nervous_system: calm</span></div>
+      <div class="spec-line" style="opacity:0.5"><span style="color:var(--op-bone)">[..]</span><span class="c">next_letter: thursday</span></div>
+      <div class="spec-footer">FREE · EVERY THURSDAY · SUPERHUMANSYSTEMS.IO</div>
+    </div>
+
+  </div>
+
+  <!-- bottom meta strip -->
+  <div class="hero-strip">
+    <div class="meta">
+      <span>SYSTEM v.2.0</span>
+      <span style="display:inline-flex;align-items:center;gap:8px">
+        <span style="width:5px;height:5px;background:var(--signal);display:inline-block"></span>
+        DISPATCH EVERY THURSDAY
+      </span>
+      <span>EST. 2024 · MATTVINCENTWALKER.COM</span>
+    </div>
+  </div>
+</div>
+
+<!-- DIAGNOSIS -->
+<section>
+  <div class="container">
+    <div class="meta" style="margin-bottom:40px">
+      <span style="color:var(--signal);opacity:1;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.22em;text-transform:uppercase">// THE DIAGNOSIS</span>
+      <span>WHAT WE FIND BENEATH THE CHAOS</span>
+    </div>
+    <!-- technical panel frame -->
+    <div class="diagnosis-panel">
+
+      <!-- panel header -->
+      <div class="diagnosis-panel-header">
+        <div class="diagnosis-panel-header-left">
+          <div class="diagnosis-panel-header-dot"></div>
+          <span>SYSTEM · DIAGNOSTIC_READOUT</span>
+          <span style="opacity:0.25">|</span>
+          <span>OPERATOR · MVW-OS v2.0</span>
+        </div>
+        <div class="diagnosis-panel-header-right">RUN · 2026·05·23 · 4 MODULES ACTIVE</div>
+      </div>
+
+      <!-- 4-col editorial grid -->
+      <div class="diagnosis-grid">
+
+        <!-- 01 INNER -->
+        <div class="diagnosis-cell">
+          <div class="diag-top">
+            <span class="diag-id-n">01 · INNER</span>
+            <span class="diag-id-status"><span class="diag-id-status-dot"></span>ACTIVE</span>
+          </div>
+          <div class="diag-middle">
+            <h3 class="diagnosis-title">The nervous system is still running old code.</h3>
+          </div>
+          <div class="diag-bottom">
+            <p class="diagnosis-body">Every system, every process, every new tool breaks down against an operating state still in survival mode.</p>
+            <div class="diag-bar-wrap"><div class="diag-bar-fill" style="width:88%"></div></div>
+          </div>
+        </div>
+
+        <!-- 02 OUTER -->
+        <div class="diagnosis-cell">
+          <div class="diag-top">
+            <span class="diag-id-n">02 · OUTER</span>
+            <span class="diag-id-status"><span class="diag-id-status-dot"></span>ACTIVE</span>
+          </div>
+          <div class="diag-middle">
+            <h3 class="diagnosis-title">The business grew faster than the architecture.</h3>
+          </div>
+          <div class="diag-bottom">
+            <p class="diagnosis-body">What started as hustle became infrastructure. The structure that should serve you is quietly running you.</p>
+            <div class="diag-bar-wrap"><div class="diag-bar-fill" style="width:74%"></div></div>
+          </div>
+        </div>
+
+        <!-- 03 LOOP -->
+        <div class="diagnosis-cell">
+          <div class="diag-top">
+            <span class="diag-id-n">03 · LOOP</span>
+            <span class="diag-id-status"><span class="diag-id-status-dot"></span>ACTIVE</span>
+          </div>
+          <div class="diag-middle">
+            <h3 class="diagnosis-title">Solving the outer without the inner makes it worse.</h3>
+          </div>
+          <div class="diag-bottom">
+            <p class="diagnosis-body">New tools without inner diagnosis compound the problem. The chaos migrates. It doesn't resolve.</p>
+            <div class="diag-bar-wrap"><div class="diag-bar-fill" style="width:61%"></div></div>
+          </div>
+        </div>
+
+        <!-- 04 COMPOUND -->
+        <div class="diagnosis-cell">
+          <div class="diag-top">
+            <span class="diag-id-n">04 · COMPOUND</span>
+            <span class="diag-id-status"><span class="diag-id-status-dot"></span>ACTIVE</span>
+          </div>
+          <div class="diag-middle">
+            <h3 class="diagnosis-title">Inner order makes outer systems actually hold.</h3>
+          </div>
+          <div class="diag-bottom">
+            <p class="diagnosis-body">When the inner state is rebuilt first, every system installed after compounds. Then it runs on its own.</p>
+            <div class="diag-bar-wrap"><div class="diag-bar-fill" style="width:100%"></div></div>
+          </div>
+        </div>
+
+      </div><!-- /diagnosis-grid -->
+    </div><!-- /diagnosis-panel -->
+  </div>
+</section>
+
+<!-- LAW -->
+<div class="law-section">
+  <div class="law-inner">
+    <div class="law-prefix">THE LAW</div>
+    <blockquote class="law-quote">
+      You cannot<br/>
+      out-tool a nervous<br/>
+      system that's<br/>
+      <span class="highlight">still in survival mode.</span>
+    </blockquote>
+    <p class="law-attr">— Matt Vincent Walker · Superhuman/OS</p>
+  </div>
+</div>
+
+<!-- NEWSLETTER — cream surface with dot grid, terminal window showing dispatch preview -->
+<div class="notebook-section cr-grid">
+  <div class="container">
+    <div class="notebook-meta">
+      <span>~/SUPERHUMAN_SYSTEMS · ISSUE 042</span>
+      <span>WEEKLY LETTER</span>
+    </div>
+
+    <div class="notebook-grid">
+      <!-- left: NewsletterCream headline — matches source component exactly -->
+      <div style="display:flex;flex-direction:column;justify-content:space-between;min-height:320px">
+        <div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.18em;color:var(--signal);margin-bottom:16px;text-transform:uppercase">// from the notebook</div>
+          <h2 class="notebook-headline">
+            Superhuman<br/>
+            <span style="color:var(--signal)">Systems_</span>
+          </h2>
+          <p class="notebook-sub">field notes for operators · delivered every thursday</p>
+        </div>
+      </div>
+
+      <!-- right: form + terminal preview -->
+      <div>
+        <span class="subscribe-label">JOIN THE DISPATCH</span>
+        <input type="email" class="subscribe-input" placeholder="YOUR EMAIL ADDRESS"/>
+        <button class="subscribe-btn">&gt;&nbsp; SUBSCRIBE TO THE DISPATCH</button>
+        <div class="subscribe-fine">NO PITCH. NO SPAM. ONE FIELD NOTE PER WEEK.</div>
+
+        <!-- terminal window — the earned use of that motif -->
+        <div class="terminal-window notebook-terminal">
+          <div class="terminal-bar">
+            <div class="terminal-dots">
+              <div class="terminal-dot"></div>
+              <div class="terminal-dot"></div>
+              <div class="terminal-dot"></div>
+            </div>
+            <span class="terminal-path">~/dispatch/issue-041 --preview</span>
+            <span class="terminal-status">
+              <span class="terminal-status-dot"></span>
+              LATEST ISSUE
+            </span>
+          </div>
+          <div class="terminal-body">
+            <div style="color:var(--signal);margin-bottom:8px;font-size:11px">// from the notebook · issue 041</div>
+            <div style="color:var(--op-bone);opacity:0.55;margin-bottom:16px;font-size:10px;letter-spacing:0.06em">"The week I stopped trying to fix the</div>
+            <div style="color:var(--op-bone);opacity:0.55;margin-bottom:16px;font-size:10px;letter-spacing:0.06em">&nbsp;business and started diagnosing it —</div>
+            <div style="color:var(--op-bone);opacity:0.55;margin-bottom:16px;font-size:10px;letter-spacing:0.06em">&nbsp;everything downstream got easier."</div>
+            <div style="color:var(--op-bone);opacity:0.35;font-size:9px;letter-spacing:0.22em;text-transform:uppercase;border-top:1px solid rgba(216,211,200,0.1);padding-top:12px">— MVW · EVERY THURSDAY · FREE</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- bottom meta strip — matches NewsletterCream source -->
+    <div style="margin-top:56px;padding-top:20px;border-top:1px solid rgba(201,191,163,0.5);display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.28em;text-transform:uppercase;color:var(--cr-warm);opacity:0.7;position:relative;z-index:1">
+      <span>BY MATT VINCENT WALKER</span>
+      <span>SUPERHUMANSYSTEMS.IO</span>
+    </div>
+  </div>
+</div>
+
+<!-- FIELD NOTES — cream page surface, lighter dot grid -->
+<div class="notes-section cr-grid cr-grid-light">
+  <div class="container">
+    <div class="notes-header">
+      <h2 class="notes-title">From the notebook</h2>
+      <a href="/notebook" class="notes-link">ALL FIELD NOTES →</a>
+    </div>
+    <div class="notes-grid">
+      <a href="/notebook/you-cannot-out-tool" class="note-card">
+        <div class="note-card-meta">Field note 041 · 2026·05·14</div>
+        <h3 class="note-card-title">You Cannot Out-Tool a Nervous System Still in Survival Mode</h3>
+        <p class="note-card-body">The chaos isn't a productivity problem. It's a signal. Here's how to read it before reaching for another tool.</p>
+        <span class="note-card-cta">READ →</span>
+      </a>
+      <a href="/notebook/root-cause" class="note-card">
+        <div class="note-card-meta">Field note 040 · 2026·05·07</div>
+        <h3 class="note-card-title">The Difference Between a Root Cause and a Symptom</h3>
+        <p class="note-card-body">Most interventions solve for symptoms. Here is a diagnostic protocol for finding what's actually driving the pattern.</p>
+        <span class="note-card-cta">READ →</span>
+      </a>
+      <a href="/notebook/compound" class="note-card">
+        <div class="note-card-meta">Field note 039 · 2026·04·30</div>
+        <h3 class="note-card-title">Why Inner Order Makes Outer Systems Finally Hold</h3>
+        <p class="note-card-body">You've tried the systems. They worked — until they didn't. Here's why sequence matters more than tools.</p>
+        <span class="note-card-cta">READ →</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIAL -->
+<div class="testimonial-section">
+  <div class="testimonial-inner">
+    <div style="width:5px;height:5px;background:var(--signal);margin-bottom:24px"></div>
+    <blockquote class="testimonial-quote">
+      Matt has a rare ability to engage complex ideas with clarity, humility, and genuine care for the person in front of him. He brings conviction without hostility and depth without alienation — earning trust across real differences.
+    </blockquote>
+    <div class="testimonial-who">
+      <div class="testimonial-avatar">SC</div>
+      <div>
+        <div class="testimonial-name">S. Michael Craven</div>
+        <div class="testimonial-role">National Director · Colson Fellows</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section>
+  <div class="container">
+    <div class="services-layout">
+
+      <!-- left: definition table -->
+      <div>
+        <div class="services-tag">THE WORK</div>
+        <h2 class="services-headline">Ways to go<br/>deeper.</h2>
+        <p class="services-sub">The dispatch is the front door. For those ready to go further, here's what the work looks like.</p>
+
+        <div class="services-table">
+          <div class="services-row">
+            <div class="services-row-label">COACHING</div>
+            <div class="services-row-value">
+              1:1 work with founders and leaders navigating growth, transition, or internal misalignment. Not motivational. Orientational.
+              <a href="/work" class="services-row-link">LEARN MORE →</a>
+            </div>
+          </div>
+          <div class="services-row">
+            <div class="services-row-label">SPEAKING</div>
+            <div class="services-row-value">
+              Thoughtful engagement for rooms where the questions are real and easy answers no longer work.
+              <a href="/speaking" class="services-row-link">LEARN MORE →</a>
+            </div>
+          </div>
+          <div class="services-row">
+            <div class="services-row-label">CONSULTING</div>
+            <div class="services-row-value">
+              AI infrastructure and automation for trades contractors and service companies — via 6 Signal.
+              <a href="https://6signal.co" target="_blank" rel="noopener" class="services-row-link">6SIGNAL.CO ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- right: full signal card -->
+      <div class="services-signal-card">
+        <div class="services-card-tag">THE LAW</div>
+        <blockquote class="services-card-quote">
+          You cannot<br/>
+          out-tool a nervous<br/>
+          system still in<br/>
+          survival mode.
+        </blockquote>
+        <div class="services-card-footer">
+          <span>— MVW</span>
+          <span>FIELD NOTE 037</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+        <svg viewBox="0 0 240 240" width="22" height="22" style="display:block;flex-shrink:0">
+          <rect x="46" y="56"  width="148" height="22" fill="#F1EDE5"/>
+          <rect x="46" y="109" width="148" height="22" fill="#F1EDE5"/>
+          <rect x="46" y="162" width="148" height="22" fill="#F1EDE5"/>
+          <rect x="46" y="78"  width="22"  height="31" fill="#F1EDE5"/>
+          <rect x="172" y="131" width="22" height="31" fill="#F1EDE5"/>
+          <rect x="194" y="34"  width="14" height="14" fill="#C84B1D"/>
+        </svg>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:-0.01em;color:var(--op-paper)">SUPERHUMAN<span style="color:var(--signal)">/</span>OS</span>
+      </div>
+      <div class="footer-copy">© 2026 MATT VINCENT WALKER · MATTVINCENTWALKER.COM</div>
+    </div>
+    <ul class="footer-links">
+      <li><a href="/notebook">NOTEBOOK</a></li>
+      <li><a href="/work">WORK</a></li>
+      <li><a href="/about">ABOUT</a></li>
+      <li><a href="/newsletter">DISPATCH</a></li>
+      <li><a href="/book">BOOK</a></li>
+      <li><a href="https://6signal.co" target="_blank" rel="noopener">6 SIGNAL ↗</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
